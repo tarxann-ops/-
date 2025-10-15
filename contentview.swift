@@ -1098,19 +1098,6 @@ struct ExpandableGoalRowView: View {
                 
                 // Основной контент
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(goal.title)
-                        .font(.headline)
-                        .strikethrough(goal.isCompleted)
-                        .foregroundColor(goal.isCompleted ? .gray : .primary)
-                        .lineLimit(2)
-                    
-                    if !goal.criteria.isEmpty {
-                        Text("Критерии: \(goal.criteria)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                    }
-                    
                     VStack(alignment: .leading, spacing: 6) {
                         Text(goal.title)
                             .font(.headline)
@@ -1165,7 +1152,7 @@ struct ExpandableGoalRowView: View {
                                             .foregroundColor(Color(.systemGray4))
                                         
                                         RoundedRectangle(cornerRadius: 2)
-                                            .frame(width: progress.percentage * geometry.size.width, height: 4)
+                                            .frame(width: CGFloat(progress.percentage) * geometry.size.width, height: 4)
                                             .foregroundColor(.blue)
                                     }
                                 }
@@ -1830,7 +1817,7 @@ struct PlanCreatorForGoalView: View {
                                         .foregroundColor(Color(.systemGray4))
                                     
                                     RoundedRectangle(cornerRadius: 4)
-                                        .frame(width: progressPercentage * geometry.size.width, height: 8)
+                                        .frame(width: CGFloat(progressPercentage) * geometry.size.width, height: 8)
                                         .foregroundColor(.blue)
                                         .animation(.easeInOut, value: progressPercentage)
                                 }
@@ -1981,7 +1968,7 @@ struct GeneralPlanCreatorView: View {
                                         .foregroundColor(Color(.systemGray4))
                                     
                                     RoundedRectangle(cornerRadius: 4)
-                                        .frame(width: progressPercentage * geometry.size.width, height: 8)
+                                        .frame(width: CGFloat(progressPercentage) * geometry.size.width, height: 8)
                                         .foregroundColor(.blue)
                                         .animation(.easeInOut, value: progressPercentage)
                                 }
@@ -2874,16 +2861,16 @@ struct LineChartView: View {
                 Path { path in
                     guard let firstPoint = data.first else { return }
                     
-                    let xStep = geometry.size.width / CGFloat(data.count - 1)
-                    let yScale = geometry.size.height / CGFloat(valueRange == 0 ? 1 : valueRange)
+                    let xStep: CGFloat = data.count > 1 ? geometry.size.width / CGFloat(data.count - 1) : 0
+                    let yScale: CGFloat = geometry.size.height / CGFloat(valueRange == 0 ? 1 : valueRange)
                     
                     let firstX: CGFloat = 0
-                    let firstY = geometry.size.height - CGFloat((firstPoint.value - minValue) * yScale)
+                    let firstY = geometry.size.height - (CGFloat(firstPoint.value - minValue) * yScale)
                     path.move(to: CGPoint(x: firstX, y: firstY))
                     
                     for (index, point) in data.enumerated().dropFirst() {
                         let x = CGFloat(index) * xStep
-                        let y = geometry.size.height - CGFloat((point.value - minValue) * yScale)
+                        let y = geometry.size.height - (CGFloat(point.value - minValue) * yScale)
                         path.addLine(to: CGPoint(x: x, y: y))
                     }
                 }
@@ -2898,9 +2885,10 @@ struct LineChartView: View {
                 
                 // Точки на графике
                 ForEach(Array(data.enumerated()), id: \.offset) { index, point in
-                    let xStep = geometry.size.width / CGFloat(data.count - 1)
+                    let xStep: CGFloat = data.count > 1 ? geometry.size.width / CGFloat(data.count - 1) : 0
                     let x = CGFloat(index) * xStep
-                    let y = geometry.size.height - CGFloat((point.value - minValue) * (geometry.size.height / (valueRange == 0 ? 1 : valueRange)))
+                    let yScale: CGFloat = geometry.size.height / CGFloat(valueRange == 0 ? 1 : valueRange)
+                    let y = geometry.size.height - (CGFloat(point.value - minValue) * yScale)
                     
                     Circle()
                         .fill(point.isPositive ? Color.green : Color.red)
@@ -3091,7 +3079,7 @@ struct YearlyGoalStatsRow: View {
                             .foregroundColor(Color(.systemGray4))
                         
                         RoundedRectangle(cornerRadius: 4)
-                            .frame(width: progress.percentage * geometry.size.width, height: 8)
+                            .frame(width: CGFloat(progress.percentage) * geometry.size.width, height: 8)
                             .foregroundColor(.blue)
                     }
                 }
@@ -3162,7 +3150,7 @@ struct AddCustomPeriodView: View {
 
 // Extension для поддержки Binding с Optional PeriodType
 extension PeriodType: Identifiable {
-    public var id: String { self.rawValue }
+    var id: String { self.rawValue }
 }
 
 // Предварительный просмотр
